@@ -65,6 +65,7 @@ export default class MainExtensionAbility extends UIExtensionAbility {
   onSessionDestroy(): void {
     // Main window is destroyed, release UI related resources
     GlobalContext.getContext().clearSession();
+    GlobalContext.getContext().setFlag(false);
     console.info('[CertManager] MainExtensionAbility onSessionDestroy');
   }
 
