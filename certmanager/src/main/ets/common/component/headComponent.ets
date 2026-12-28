@@ -14,6 +14,7 @@
  */
 import ComponentConfig from './ComponentConfig';
 import Router from '@ohos.router';
+import { BusinessError } from '@ohos.base';
 import { GlobalContext } from '../GlobalContext';
 
 const TAG = 'CertManager HeadComponent: ';
@@ -53,11 +54,23 @@ export default struct HeadComponent {
         }
         let length = Router.getLength();
         console.info(TAG + 'router length: ' + Number(length));
-        if (GlobalContext.getContext().getFlag()) {
-          Number(length) == 1 ? GlobalContext.getContext().getSession().sendData({'action': 'exit'}) : Router.back();
-        } else {
-          Number(length) == 1 ? GlobalContext.getContext().getCmContext().terminateSelf() : Router.back();
+        if (Number(length) != 1) {
+          Router.back();
+          return;
         }
+        let session = GlobalContext.getContext().getSession();
+        if (GlobalContext.getContext().getFlag() && session !== undefined && session !== null) {
+          session.sendData({'action': 'exit'});
+          return;
+        }
+        let context = GlobalContext.getContext().getCmContext();
+        if (context !== undefined && context !== null) {
+          context.terminateSelf().catch((err: BusinessError) => {
+            console.error(TAG + 'terminateSelf failed: ' + JSON.stringify(err));
+          });
+          return;
+        }
+        console.error(TAG + 'no valid session or context to exit');
       })
       .onTouch((event?: TouchEvent) => {
         if (event?.type === TouchType.Down) {
